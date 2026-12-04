@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>APRO – Final Project</title>
+  <title>APRO – Milestone Report</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -264,17 +264,6 @@
       .img-row-2 { grid-template-columns: 1fr; }
       nav ul li a { padding: 0.6rem 0.8rem; }
     }
-    .table-wrap { overflow-x: auto; margin: 1.5rem 0; }
-    table.results {
-      border-collapse: collapse; margin: 0 auto; background: var(--white);
-      font-size: 0.82rem; border-top: 2px solid var(--text); border-bottom: 2px solid var(--text);
-    }
-    table.results caption { caption-side: top; font-size: 0.88rem; color: var(--muted); padding-bottom: 0.6rem; text-align: center; }
-    table.results th, table.results td { padding: 0.35rem 0.4rem; text-align: center; white-space: nowrap; }
-    table.results th { font-weight: 600; border-bottom: 1px solid var(--text); }
-    table.results .l { text-align: left; }
-    table.results tr.sep td { border-top: 1px solid var(--text); }
-    table.results .regime-tag { margin: 0; font-size: 0.72rem; }
   </style>
 </head>
 <body>
@@ -282,7 +271,7 @@
 <header>
   <span class="course-tag">CS284A · Fall 2026 · UC Berkeley</span>
   <h1>Interactive Graphics and Scene Generation for Physical Perception and Action</h1>
-  <p class="subtitle">CS284A Final Project</p>
+  <p class="subtitle">Final Project Milestone Report</p>
   <div class="team-grid">
     <span class="member">Heekyung (Anne) Lee</span>
     <span class="member">·</span>
@@ -293,10 +282,11 @@
     <span class="member">Ken Zheng</span>
   </div>
   <div class="links-bar" style="justify-content:center; margin-top:1.4rem;">
-    <a href="cs284final_report.pdf" target="_blank" rel="noopener">Final Paper (PDF)</a>
+    <a href="milestone.html">Milestone Webpage</a>
     <a href="https://docs.google.com/presentation/d/1wqaMZvbfX5CkFTrP3EQiiDty8smfRTIf/edit?usp=sharing" target="_blank" rel="noopener">Milestone Slides</a>
     <a href="#video">Milestone Video</a>
     <a href="cs284final_milestone.pdf" target="_blank" rel="noopener">Milestone Report</a>
+    <a href="final.html">Final Report</a>
   </div>
 </header>
 
@@ -306,7 +296,7 @@
     <li><a href="#motivation">Motivation</a></li>
     <li><a href="#approach">Technical Approach</a></li>
     <li><a href="#results">Results</a></li>
-    <li><a href="#conclusion">Conclusion</a></li>
+    <li><a href="#progress">Updated Plan</a></li>
     <li><a href="#video">Video</a></li>
     <li><a href="#references">References</a></li>
   </ul>
@@ -451,16 +441,6 @@
         is simulated and re-rendered after every action, so each interaction advances the task and
         exposes hidden physics.
       </p>
-
-      <h3>Oracle evidence</h3>
-      <p>
-        The rule can also open a second channel: parts of <span class="math">θ</span> and
-        <span class="math">s<sub>0</sub></span>, read from the simulator and grouped into evidence
-        categories by the entity they describe (e.g., object geometry, friction, push force), are given
-        as text next to the render. Adding the groups one at a time (4–5 steps per R1 task, one block
-        for R3), each in an independent request, tells us whether a failure comes from reading the
-        pixels or from reasoning about the physics.
-      </p>
     </div>
 
     <h3>Data Generation</h3>
@@ -512,7 +492,7 @@
     <h3><span class="regime-tag r3">R3</span>Adapting through active interactions</h3>
     <p>
       The renderer runs inside the loop. In <strong>Seesaw balancing</strong> and
-      <strong>Box pushing</strong>, a scripted Franka executes each requested placement or push with
+      <strong>Force push</strong>, a scripted Franka executes each requested placement or push with
       inverse kinematics, then the settled scene is re-rendered; we keep scenes where a solution
       exists and friction visibly matters. For <strong>Tool manipulation</strong>, we build ten
       scenes (hammer, stir, wipe, draw, erase, screw, …) from SimToolReal [10] tool meshes with
@@ -523,9 +503,9 @@
     </p>
   </section>
 
-  <!-- Results -->
+  <!-- Preliminary Results -->
   <section id="results">
-    <h2>Results</h2>
+    <h2>Preliminary Results</h2>
 
     <p>
       We have generators for all 11 tasks across three simulators (MuJoCo, Isaac Sim,
@@ -539,216 +519,48 @@
       <figcaption>
         <strong>Figure 3: APRO scene generation.</strong> Example scenes generated for each regime.
         R1: cup capacity, material type, visible state, stability. R2: seesaw and push prediction,
-        with earlier trials rendered as evidence. R3: seesaw balancing, box pushing, erasing a
+        with earlier trials rendered as evidence. R3: seesaw balancing, pushing to a zone, erasing a
         circle, and pulling out a nail.
       </figcaption>
     </figure>
 
-    <h3>Evaluation Setup</h3>
     <p>
-      We evaluate six vision-language models as agents: four proprietary models, GPT-6 Sol [11],
-      Gemini 4 Argon [12], Gemini 3.8 Flash [13] and Claude Opus 5.5 [14], and two open-weight
-      models, Qwen3.5-27B and Qwen3.5-9B [15]. All six run R1 and R2; in R3 we evaluate four models
-      on principle discovery (seesaw balancing, box pushing) and five on tool manipulation.
-      R1 and R2 answers are scored against the simulator ground truth with an LLM judge. In R2 we
-      render <span class="math">k = 0, …, 10</span> earlier trials. An R3 episode succeeds if the
-      goal holds in the simulated state within 10 trials.
-    </p>
-
-    <div class="table-wrap">
-      <table class="results">
-        <caption><strong>Table 1: Results on R1 and R2 scenes (%).</strong> LLM-judged scores against
-          the simulator ground truth. Random: expected score of a uniform guess. Majority: always the
-          most frequent answer. Bold: best; underlined: second best.</caption>
-        <thead>
-          <tr><th rowspan="2">ID</th><th rowspan="2" class="l">Task</th><th colspan="4">Proprietary</th><th colspan="2">Open-weight</th><th colspan="2">Baselines</th></tr>
-          <tr><th>GPT-6<br>Sol</th><th>Gemini 4<br>Argon</th><th>Gemini 3.8<br>Flash</th><th>Claude<br>Opus 5.5</th><th>Qwen3.5<br>27B</th><th>Qwen3.5<br>9B</th><th>Random</th><th>Majority</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><span class="regime-tag r1">R1-1</span></td><td class="l">Cup capacity</td><td>40.0</td><td><u>48.0</u></td><td>34.0</td><td><b>50.0</b></td><td>24.0</td><td>30.0</td><td>21.0</td><td>–</td></tr>
-          <tr><td><span class="regime-tag r1">R1-2</span></td><td class="l">Material type</td><td>50.0</td><td>56.0</td><td><b>62.0</b></td><td><u>58.0</u></td><td>28.0</td><td>32.0</td><td>25.0</td><td>28.0</td></tr>
-          <tr><td><span class="regime-tag r1">R1-3</span></td><td class="l">Visible object state</td><td>54.0</td><td>52.0</td><td><u>56.0</u></td><td><b>60.0</b></td><td>50.0</td><td>54.0</td><td>50.0</td><td>72.0</td></tr>
-          <tr><td><span class="regime-tag r1">R1-4</span></td><td class="l">Stability</td><td><b>70.0</b></td><td>54.0</td><td>56.0</td><td>56.0</td><td><u>58.0</u></td><td>48.0</td><td>50.0</td><td>50.0</td></tr>
-          <tr class="sep"><td><span class="regime-tag r2">R2-1</span></td><td class="l">Seesaw prediction</td><td><b>64.0</b></td><td><u>56.0</u></td><td>52.0</td><td><u>56.0</u></td><td>52.0</td><td>50.0</td><td>33.3</td><td>34.0</td></tr>
-          <tr><td><span class="regime-tag r2">R2-2</span></td><td class="l">Plinko</td><td><b>64.1</b></td><td><u>52.1</u></td><td>39.8</td><td>46.6</td><td>29.9</td><td>24.6</td><td>19.1</td><td>–</td></tr>
-          <tr><td><span class="regime-tag r2">R2-3</span></td><td class="l">Push prediction</td><td><u>70.0</u></td><td><b>72.0</b></td><td><b>72.0</b></td><td>56.0</td><td><u>70.0</u></td><td>34.0</td><td>12.5</td><td>24.0</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h3><span class="regime-tag r1">R1</span>Inferring physical properties from a single render</h3>
-    <p>
-      Proprietary models generally outperform open-weight models, with different strengths across
-      tasks. Qwen3.5-9B and 27B score about the same, so a larger model does not necessarily read the
-      render better. All models struggle on <strong>Visible state</strong> (52–60%, below the 72%
-      majority baseline): the joint fraction reaches the pixels only through subtle cues such as
-      shadows, gaps and the orientation of a door or lid, which the models do not reliably pick up.
-    </p>
-    <p>
-      <strong>Models can use evidence to improve their estimates.</strong> When the simulator
-      parameters are given next to the render, mean accuracy rises from 49.2% to 63.1%
-      (+13.9 points). On <strong>Cup capacity</strong>, the mean rises from 37.7% to 69.7% as evidence
-      groups are added one at a time. Revealing one important property (the cup's inner profile, the
-      material set-up) raises accuracy by up to 25 points, while irrelevant parameters have little
-      negative effect. Visible state is the exception: the state is already in the render, and extra
-      parameters lower the mean by 4.6 points.
-    </p>
-
-    <div class="table-wrap">
-      <table class="results evidence">
-        <caption><strong>Table 2: R1 accuracy (%) with the render only → with all evidence.</strong>
-          Darker blue, larger gain; red, a loss.</caption>
-        <thead><tr><th class="l">Model</th><th>Cup<br>capacity</th><th>Material</th><th>Visible<br>state</th><th>Stability</th><th>Gain</th></tr></thead>
-        <tbody>
-          <tr><td class="l">GPT-6 Sol</td><td style="background:rgba(57,152,186,.50)">40→82</td><td style="background:rgba(57,152,186,.34)">50→74</td><td style="background:rgba(220,60,60,.18)">54→46</td><td style="background:rgba(57,152,186,.24)">70→84</td><td style="background:rgba(57,152,186,.28)">+18.0</td></tr>
-          <tr><td class="l">Gemini 4 Argon</td><td style="background:rgba(57,152,186,.34)">48→72</td><td style="background:rgba(57,152,186,.24)">56→70</td><td style="background:rgba(220,60,60,.12)">52→50</td><td style="background:rgba(57,152,186,.28)">54→72</td><td style="background:rgba(57,152,186,.24)">+13.5</td></tr>
-          <tr><td class="l">Gemini 3.8 Flash</td><td style="background:rgba(57,152,186,.40)">34→64</td><td style="background:rgba(57,152,186,.12)">62→64</td><td style="background:rgba(220,60,60,.14)">56→52</td><td style="background:rgba(57,152,186,.22)">56→68</td><td style="background:rgba(57,152,186,.20)">+10.0</td></tr>
-          <tr><td class="l">Claude Opus 5.5</td><td style="background:rgba(57,152,186,.44)">50→84</td><td style="background:rgba(57,152,186,.22)">58→70</td><td style="background:rgba(220,60,60,.18)">60→52</td><td style="background:rgba(57,152,186,.34)">56→80</td><td style="background:rgba(57,152,186,.26)">+15.5</td></tr>
-          <tr><td class="l">Qwen3.5-27B</td><td style="background:rgba(57,152,186,.48)">24→62</td><td style="background:rgba(57,152,186,.36)">28→54</td><td style="background:rgba(57,152,186,.14)">50→54</td><td style="background:rgba(220,60,60,.18)">58→50</td><td style="background:rgba(57,152,186,.25)">+15.0</td></tr>
-          <tr><td class="l">Qwen3.5-9B</td><td style="background:rgba(57,152,186,.34)">30→54</td><td style="background:rgba(57,152,186,.32)">32→54</td><td style="background:rgba(220,60,60,.20)">54→44</td><td style="background:rgba(57,152,186,.20)">48→58</td><td style="background:rgba(57,152,186,.22)">+11.5</td></tr>
-          <tr class="sep"><td class="l"><b>Mean</b></td><td style="background:rgba(57,152,186,.40)">37.7→69.7</td><td style="background:rgba(57,152,186,.26)">47.7→64.3</td><td style="background:rgba(220,60,60,.15)">54.3→49.7</td><td style="background:rgba(57,152,186,.22)">57.0→68.7</td><td style="background:rgba(57,152,186,.24)">+13.9</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <figure>
-      <img src="figures/r1_waterfall.png" alt="Waterfall chart of mean accuracy per R1 task as evidence steps are added" style="max-width:640px" />
-      <figcaption>
-        <strong>Figure 4: Which evidence is critical for each task?</strong> Mean accuracy over all
-        models with the render only (grey), then the change at each evidence step (blue: gain, red:
-        loss; the largest gain is labeled). Dotted: random baseline.
-      </figcaption>
-    </figure>
-
-    <h3><span class="regime-tag r2">R2</span>Predicting from rendered trials</h3>
-    <p>
-      On <strong>Push prediction</strong>, the simpler task, the first two rendered trials bring the
-      largest gain, and every model, including both open-weight models, reaches at least 80% with
-      enough trials. On <strong>Seesaw prediction</strong>, more trials do not always help: accuracy
-      peaks at 90% (Argon) and several models drop again as more renders are added.
-    </p>
-
-    <figure>
-      <img src="figures/r2_trials.png" alt="R2 accuracy versus number of rendered earlier trials for seesaw and push prediction" style="max-width:620px" />
-      <figcaption>
-        <strong>Figure 5: R2 accuracy given <span class="math">k</span> rendered earlier trials</strong>
-        on seesaw and push prediction.
-      </figcaption>
-    </figure>
-
-    <p>
-      <strong>Models differ in retaining their correct answers.</strong> For every pair of
-      consecutive conditions, we count wrong answers that become right (corrections) and right
-      answers that become wrong (regressions). Corrections are common for all models, but
-      open-weight models are less stable: in R2 they turn right answers wrong in 15–31% of cases,
-      against at most 11% for proprietary models. On seesaw, Qwen3.5-9B loses more correct answers
-      than it gains.
-    </p>
-
-    <figure>
-      <img src="figures/flip_rates.png" alt="Corrections and regressions per model for R1 evidence steps, R2 seesaw and R2 push" />
-      <figcaption>
-        <strong>Figure 6: Models differ in how well they retain correct answers.</strong> Corrections
-        (wrong→right) and regressions (right→wrong) when one more evidence step (R1) or one more
-        rendered trial (R2) is added, pooled over all consecutive pairs.
-      </figcaption>
-    </figure>
-
-    <h3><span class="regime-tag r3">R3</span>Acting in the closed simulate–render loop</h3>
-    <p>
-      <strong>Principle discovery.</strong> In Seesaw balancing and Box pushing, each action is
-      executed by the scripted Franka, simulated, and re-rendered for the agent. On seesaw, all
-      models improve with more trials, and Gemini 4 Argon reaches the highest success (96% within
-      ten trials). On pushing, GPT-6 Sol reaches 100%, while the other models reach only 58–70%.
-      Argon restarts after overshooting only 3 times, against 31–40 for the other models: it pushes
-      gently and runs out of trials before reaching the zone.
-    </p>
-    <p>
-      <strong>Models struggle to acquire evidence on their own.</strong> With the needed physical
-      evidence given (stars), most models solve most scenes within ten trials; Argon's push success
-      rises from 58% to 88%. Models can reason with the evidence they are given, but rarely choose
-      the informative actions, and hence the informative renders, that would let them acquire it.
-    </p>
-
-    <figure>
-      <img src="figures/r3_success.png" alt="R3 success within k trials on active seesaw balancing and push to zone" />
-      <figcaption>
-        <strong>Figure 7: R3 principle discovery.</strong> Success within <span class="math">k</span>
-        trials of the closed simulate–render loop on seesaw balancing and box pushing. Stars: oracle
-        setting, with the evidence needed to solve the task given.
-      </figcaption>
-    </figure>
-
-    <p>
-      <strong>Tool manipulation: low-level control is the bottleneck.</strong> With high-level
-      skills, Argon and Opus complete 8/10 tasks, against 6/10 and 4/10 with Sharpa joint control;
-      Sol drops from 6/10 to 0/10. Models can plan the actions but struggle to execute them.
-      Qwen3.5-27B fails even with skills (1/10), often ending the task without observing the
-      outcome. Giving the ground-truth physical properties does not consistently help: with skills,
-      Argon improves from 8 to 9, while Opus drops from 8 to 7 and Sol from 6 to 4.
-    </p>
-
-    <div class="table-wrap">
-      <table class="results">
-        <caption><strong>Table 3: Tool manipulation.</strong> Tasks completed out of 10 per robot and
-          control interface.</caption>
-        <thead><tr><th class="l">Robot</th><th class="l">Control</th><th>Gemini 4<br>Argon</th><th>GPT-6<br>Sol</th><th>Qwen3.5<br>27B</th><th>Qwen3.5<br>9B</th><th>Claude<br>Opus 5.5</th></tr></thead>
-        <tbody>
-          <tr><td class="l" rowspan="2">Sharpa</td><td class="l">Joints</td><td><b>6/10</b></td><td>0/10</td><td>0/10</td><td>0/10</td><td>4/10</td></tr>
-          <tr><td class="l">Skills</td><td><b>8/10</b></td><td>6/10</td><td>1/10</td><td>0/10</td><td><b>8/10</b></td></tr>
-          <tr class="sep"><td class="l">Franka</td><td class="l">Joints</td><td>5/10</td><td>4/10</td><td>0/10</td><td>0/10</td><td><b>6/10</b></td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <p>
-      <strong>Observing feedback does not guarantee better actions.</strong> The re-rendered scene
-      does expose failures: Argon sees a tilted hammer after its first grasp, re-grasps it, and
-      succeeds, while Sol rotates the hammer without fixing the grasp and eventually drops it. Across
-      episodes, only 15–26% of attempts that follow a failure make progress.
+      We tested the initial dataset with several VLMs. The experiments will expand, but they
+      already show how agents use the rendered evidence from our closed simulate–render loop.
     </p>
 
     <figure>
       <img src="figures/closed_loop.png" alt="Hammer re-grasp example: initial grasp with 49 degree droop, re-grasp succeeds, no re-grasp loses the hammer" />
       <figcaption>
-        <strong>Figure 8: The re-render as evidence.</strong> Each action is simulated and
-        re-rendered, so a tilted grasp becomes visible evidence for the next action. After a
-        handle-end grasp with 49° droop, re-grasping near the head (11° droop) pulls the nail out;
-        moving to the nail without re-grasping loses the hammer.
-      </figcaption>
-    </figure>
-
-    <figure>
-      <img src="figures/tool_rollouts.png" alt="Filmstrips of successful and failed tool-manipulation episodes with the Franka and the Sharpa hand" />
-      <figcaption>
-        <strong>Figure 9: Rendered tool-manipulation rollouts</strong> from the closed
-        simulate–render loop, start (left) to end (right): a successful and a failed episode with the
-        Franka (top two rows) and with the Sharpa hand (bottom two rows).
+        <strong>Figure 4: R3 interface.</strong> Each action is simulated and re-rendered, so a
+        tilted grasp becomes visible evidence for the next action. After a handle-end grasp with
+        49° droop, re-grasping near the head (11° droop) pulls the nail out; moving to the nail
+        without re-grasping loses the hammer.
       </figcaption>
     </figure>
   </section>
 
-  <!-- Conclusion -->
-  <section id="conclusion">
-    <h2>Conclusion</h2>
+  <!-- Progress & Updated Plan -->
+  <section id="progress">
+    <h2>Progress &amp; Updated Plan</h2>
+
     <div class="card">
-      <p>
-        We presented a graphics framework that generates interactive physical scenes with hidden
-        parameters, renders them under controlled appearance, and decides through one
-        information-access rule which renders and feedback reach the agent. Three settings of the
-        rule give three regimes, and the generated suite APRO contains 480 scenes across 11 tasks.
-        Evaluating six VLMs, we find that they use physical evidence when it is given, as simulator
-        parameters or as rendered trials, but struggle to act in the simulate–render loop so as to
-        acquire it, and low-level control remains a bottleneck for tool use. Because the evidence
-        channel is a controlled variable, such failures can be traced to perception, to reasoning,
-        or to action.
-      </p>
-      <p>
-        <strong>Limitations.</strong> All scenes are simulated and rendered, so results may not fully
-        transfer to real images and robots. Most tasks have 50 scenes, and tool manipulation covers
-        ten tasks. Future work should add more closed-loop tasks and test how photorealism and camera
-        choice change what agents can read from the render.
-      </p>
+      <h3>Completed <span class="status-done">Done</span></h3>
+      <ul>
+        <li>Formulation of the three evaluation regimes: hidden <span class="math">θ</span>,
+          rendering <span class="math">R(s; φ)</span>, and the information-access rule.</li>
+        <li>Generators for all 11 tasks (MuJoCo, Isaac Sim, OmniGibson).</li>
+        <li>480 scenes with renders, rollout videos and full simulator state.</li>
+        <li>Closed-loop interface for R3 (observe, act, re-render).</li>
+        <li>Initial paper-style write-up, slides and video.</li>
+      </ul>
+
+      <h3>Remaining (Final, Dec 6) <span class="status-planned">Planned</span></h3>
+      <ol>
+        <li>More complex and diverse R3 tasks.</li>
+        <li>Test VLMs: how the amount and kind of rendered evidence changes their behavior.</li>
+        <li>Project webpage, 4–6 page paper and video.</li>
+      </ol>
     </div>
   </section>
 
@@ -776,11 +588,6 @@
       <li>[8] E. Todorov, T. Erez, Y. Tassa. MuJoCo: A Physics Engine for Model-Based Control. IROS, 2012.</li>
       <li>[9] C. Li et al. BEHAVIOR-1K: A Human-Centered, Embodied AI Benchmark with 1,000 Everyday Activities and Realistic Simulation. <a href="https://arxiv.org/abs/2403.09227" target="_blank" rel="noopener">arXiv:2403.09227</a>, 2024.</li>
       <li>[10] K. Kedia et al. SimToolReal: An Object-Centric Policy for Zero-Shot Dexterous Tool Manipulation. <a href="https://arxiv.org/abs/2602.16863" target="_blank" rel="noopener">arXiv:2602.16863</a>, 2026.</li>
-      <li>[11] OpenAI. GPT-6 Astra System Card, Appendix: GPT-6 Sol, GPT-6 Luna. Technical report, 2026.</li>
-      <li>[12] Google DeepMind. Gemini 4 Argon: Model Card. Technical report, 2026.</li>
-      <li>[13] Google DeepMind. Gemini 3.8 Flash: Model Card. Technical report, 2026.</li>
-      <li>[14] Anthropic. System Card: Claude Opus 5.5. Technical report, 2026.</li>
-      <li>[15] Qwen Team. Qwen3.5: Towards Native Multimodal Agents. <a href="https://qwen.ai/blog?id=qwen3.5" target="_blank" rel="noopener">qwen.ai</a>, 2026.</li>
     </ul>
   </section>
 
