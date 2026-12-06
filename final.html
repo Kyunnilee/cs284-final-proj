@@ -275,6 +275,9 @@
     table.results .l { text-align: left; }
     table.results tr.sep td { border-top: 1px solid var(--text); }
     table.results .regime-tag { margin: 0; font-size: 0.72rem; }
+    footer a { color: var(--mint-dark); font-weight: 600; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    .links-bar a.link-blank { opacity: 0.45; cursor: default; pointer-events: none; }
   </style>
 </head>
 <body>
@@ -293,7 +296,9 @@
     <span class="member">Ken Zheng</span>
   </div>
   <div class="links-bar" style="justify-content:center; margin-top:1.4rem;">
-    <a href="cs284final_report.pdf" target="_blank" rel="noopener">Final Report</a>
+    <a class="link-blank" aria-disabled="true" title="Coming soon">Final Video</a>
+    <a href="https://docs.google.com/presentation/d/192NXX3RsUrbcFesPYzYulF9xYEaUcWpS/edit?usp=sharing&amp;ouid=116241100337586600653&amp;rtpof=true&amp;sd=true" target="_blank" rel="noopener">Final Slides</a>
+    <a href="https://drive.google.com/file/d/12W-3zEZGJ7KiWdD_juSwvxOVokJ8IZRZ/view?usp=sharing" target="_blank" rel="noopener">Final Report</a>
     <a href="milestone.html">Milestone</a>
   </div>
 </header>
@@ -316,23 +321,22 @@
     <h2>Abstract</h2>
     <div class="card">
       <p>
-        Physical agents perceive the world through rendered observations and interact with
-        environments through actions. However, evaluating physical reasoning requires more than
-        generating realistic scenes. A graphics system must represent hidden physical properties,
-        carefully control what information is visually available, and support interactions that
-        reveal how these properties affect physical outcomes.
+        Physically simulated environments allow us to control how objects appear, behave, and
+        reveal their underlying physical properties through interaction. Constructing such
+        environments requires more than generating realistic scenes: coordinating geometry,
+        physical simulation, and rendering to control what physical information is visually
+        available.
       </p>
       <p>
-        We present a <strong>graphics-based scene generation framework</strong> that systematically
-        constructs interactive physical environments for evaluating perception, prediction, and
-        action. Each scene is represented through its geometry, physical parameters, rendering
-        configuration, and interaction interface. By controlling how observations are rendered and
-        how agents interact with the scene, we encode three regimes of physical reasoning:
-        (1) inferring physical properties from a single observation, (2) predicting from
-        observations of prior trials, and (3) adapting through active interaction in a closed
-        simulate–render loop. Under this formulation we generate <strong>APRO</strong>, an
-        evaluation suite of <strong>480 generated scenes across 11 tasks</strong> for testing
-        embodied agents.
+        In this work, we present a <strong>graphical scene generation framework</strong> that
+        systematically constructs interactive physical environments for evaluating perception,
+        prediction, and action. Our framework represents each scene through its geometry, physical
+        parameters, rendering configuration, and interaction interface. By controlling how
+        observations are rendered and how agents interact with the scene, we establish three regimes
+        of physical reasoning: (1) inferring physical properties from fixed rendered observations,
+        (2) predicting from observations of prior trials, and (3) adapting through active interaction
+        in a closed simulation–rendering loop. Using this framework, we generate <strong>APRO</strong>,
+        an evaluation suite of <strong>530 scenes across 12 tasks</strong> for testing embodied agents.
       </p>
     </div>
   </section>
@@ -390,7 +394,7 @@
       yields three regimes, so differences reflect the evidence, not the scenes.
     </p>
 
-    <h3>Problem Formulation</h3>
+    <h3>Problem Formulation: Three Evaluation Regimes</h3>
     <p>
       A scene has state <span class="math">s<sub>t</sub></span> and hidden physical parameters
       <span class="math">θ</span> (geometry, mass distribution, friction, material). The agent
@@ -460,7 +464,7 @@
       </p>
     </div>
 
-    <h3>Data Generation</h3>
+    <h3>Data Generation: APRO</h3>
     <p>
       Each task generator samples <span class="math">θ</span> and <span class="math">φ</span>,
       builds the scene and renders it, controlling how <span class="math">θ</span> is encoded in the
@@ -475,8 +479,20 @@
     <p>
       Unless noted, tasks have 50 scenes, simulated in MuJoCo [8] and rendered with OpenGL.
     </p>
+    <p>
+      Across tasks, we control both the appearance of the scene and the physical evidence available
+      in each render. Geometry, colors, and textures are sampled to avoid unintended cues about
+      hidden properties. Camera placement, visual measurement aids, and rendering times are selected
+      to expose the relevant physical outcomes. For instance, we project trial trajectories onto the
+      image in Plinko, select cameras by visibility in Visible state, and render physical responses
+      under load or at specific points in motion in the interactive tasks.
+    </p>
 
     <h3><span class="regime-tag r1">R1</span>Inferring physical properties</h3>
+    <p>
+      Since R1 tasks use static rendered observations, we test only physical properties that are
+      observable in the image, e.g., geometry, volume, or whether something is open or closed.
+    </p>
     <ul>
       <li><strong>Cup capacity:</strong> each cup or bowl is a solid of revolution. We sample an
         inner profile <span class="math">r<sub>in</sub>(z)</span> and wall and base thickness, and
@@ -494,6 +510,9 @@
     </ul>
 
     <h3><span class="regime-tag r2">R2</span>Predicting from experience</h3>
+    <p>
+      In R2, we test whether models can infer hidden properties from renders of earlier trials.
+    </p>
     <ul>
       <li><strong>Seesaw:</strong> two objects with procedural wood textures and masses sampled
         independently of size and look; we render the start and end frames of ten earlier runs
@@ -508,15 +527,34 @@
 
     <h3><span class="regime-tag r3">R3</span>Adapting through active interactions</h3>
     <p>
-      The renderer runs inside the loop. In <strong>Seesaw balancing</strong> and
-      <strong>Box pushing</strong>, a scripted Franka executes each requested placement or push with
-      inverse kinematics, then the settled scene is re-rendered; we keep scenes where a solution
-      exists and friction visibly matters. For <strong>Tool manipulation</strong>, we build ten
-      scenes (hammer, stir, wipe, draw, erase, screw, …) from SimToolReal [10] tool meshes with
-      per-part materials, for an iiwa arm with a Sharpa hand and a Franka, under joint-level and
-      skill-level control (30 items). Ink, erasing and wiping are <em>dynamic canvas textures</em>:
-      an amount map is painted or decayed under the tool's contact footprint and re-uploaded to the
-      GPU each frame.
+      In R3, the renderer runs inside the interaction loop. The simulator executes the requested
+      action and renders the resulting scene, which is returned to the agent before its next action;
+      we generated four tasks in total. In <strong>Seesaw balancing</strong>, <strong>Box
+      pushing</strong> and <strong>Tower stacking</strong>, a scripted Franka arm in MuJoCo executes
+      each requested placement, push or stack with inverse kinematics, then the settled scene is
+      re-rendered. We control the scenes so that appearance does not reveal the hidden physics: all
+      objects in these tasks share one paint and differ only by a letter, with mass, center of mass
+      and friction drawn independently of size and shape. For each task we sample random scenes,
+      simulate them with the robot, and keep 50 where a solution exists and the hidden property
+      visibly matters (e.g., boxes slide on the tilted seesaw, the obvious centered tower falls).
+    </p>
+    <p>
+      For <strong>Tool manipulation</strong>, we build ten scenes (hammer, stir, wipe, draw, erase,
+      screw, …) from SimToolReal [10] tool meshes with per-part materials, for an iiwa arm with a
+      Sharpa hand and a Franka, under joint-level and skill-level control (30 items). Ink, erasing
+      and wiping are <em>dynamic canvas textures</em>: an amount map is painted or decayed under the
+      tool's contact footprint and re-uploaded to the GPU each frame.
+    </p>
+
+    <h3>Implementation</h3>
+    <p>
+      We use MuJoCo, Isaac Sim, and OmniGibson for physics simulation and rendering, together with
+      existing robot models and SimToolReal meshes. Our implementation focuses on the representation
+      of physical evidence through rendering: parameterized mesh generation, projection of simulated
+      trajectories into image space, contact-driven texture updates, and simulation-based scene
+      validation. These components support both fixed observations and interactive environments in
+      which rendered feedback depends on the evolving physical state, so that agents' perception and
+      action can be evaluated in a controlled environment.
     </p>
   </section>
 
@@ -525,19 +563,19 @@
     <h2>Results</h2>
 
     <p>
-      We have generators for all 11 tasks across three simulators (MuJoCo, Isaac Sim,
+      We have generators for all 12 tasks across three simulators (MuJoCo, Isaac Sim,
       OmniGibson). Scenes are sampled from <span class="math">θ</span>, appearance is sampled
       independently, and answers are read from the simulator, so
       <strong>every image is a known encoding of known physics</strong>.
     </p>
 
     <figure>
-      <img src="figures/tasks.png" alt="Example generated scenes for each regime: cups, materials, fridge, bar; seesaw and push trials; seesaw balancing, pushing to zone, erasing, pulling a nail" />
+      <img src="figures/apro_final.png" alt="Example generated scenes for each regime: cups, materials, fridge, bar; seesaw and push trials; seesaw balancing, pushing to zone, tower stacking, tool use" />
       <figcaption>
         <strong>Figure 3: APRO scene generation.</strong> Example scenes generated for each regime.
         R1: cup capacity, material type, visible state, stability. R2: seesaw and push prediction,
-        with earlier trials rendered as evidence. R3: seesaw balancing, box pushing, erasing a
-        circle, and pulling out a nail.
+        with earlier trials rendered as evidence. R3: seesaw balancing, pushing to zone, stacking
+        boxes with hidden weight distribution, and tool-use manipulation.
       </figcaption>
     </figure>
 
@@ -546,10 +584,11 @@
       We evaluate six vision-language models as agents: four proprietary models, GPT-6 Sol [11],
       Gemini 4 Argon [12], Gemini 3.8 Flash [13] and Claude Opus 5.5 [14], and two open-weight
       models, Qwen3.5-27B and Qwen3.5-9B [15]. All six run R1 and R2; in R3 we evaluate four models
-      on principle discovery (seesaw balancing, box pushing) and five on tool manipulation.
+      on principle discovery (seesaw balancing, box pushing), five on tool manipulation, and two on
+      tower stacking.
       R1 and R2 answers are scored against the simulator ground truth with an LLM judge. In R2 we
       render <span class="math">k = 0, …, 10</span> earlier trials. An R3 episode succeeds if the
-      goal holds in the simulated state within 10 trials.
+      goal holds in the simulated state within the trial budget (10 trials; 50 for tower stacking).
     </p>
 
     <div class="table-wrap">
@@ -653,12 +692,16 @@
 
     <h3><span class="regime-tag r3">R3</span>Acting in the closed simulate–render loop</h3>
     <p>
-      <strong>Principle discovery.</strong> In Seesaw balancing and Box pushing, each action is
+      <strong>Principle discovery.</strong> In Seesaw balancing, Box pushing and Tower stacking, each action is
       executed by the scripted Franka, simulated, and re-rendered for the agent. On seesaw, all
       models improve with more trials, and Gemini 4 Argon reaches the highest success (96% within
       ten trials). On pushing, GPT-6 Sol reaches 100%, while the other models reach only 58–70%.
       Argon restarts after overshooting only 3 times, against 31–40 for the other models: it pushes
-      gently and runs out of trials before reaching the zone.
+      gently and runs out of trials before reaching the zone. On tower stacking, the open-weight
+      models reach 98% (Qwen3.5-27B) and 86% (Qwen3.5-9B) within 50 trials, but most of the gain
+      comes from rebuilding rather than from using what earlier renders showed. Effective interaction
+      needs not only feedback from earlier renders, but also actions that make enough progress
+      toward the goal.
     </p>
     <p>
       <strong>Models struggle to acquire evidence on their own.</strong> With the needed physical
@@ -673,6 +716,15 @@
         <strong>Figure 7: R3 principle discovery.</strong> Success within <span class="math">k</span>
         trials of the closed simulate–render loop on seesaw balancing and box pushing. Stars: oracle
         setting, with the evidence needed to solve the task given.
+      </figcaption>
+    </figure>
+
+    <figure>
+      <img src="figures/r3_tower.png" alt="Tower stacking success within k trials for Qwen3.5-9B and Qwen3.5-27B, up to 50 trials" style="max-width:520px" />
+      <figcaption>
+        <strong>Figure 8: R3 tower stacking.</strong> Success rate given <span class="math">k</span>
+        trials. Given 50 trials, the open-weight models reach over 85%. The gain mostly comes from
+        retries, yet the models also learn gradually from earlier trials.
       </figcaption>
     </figure>
 
@@ -708,7 +760,7 @@
     <figure>
       <img src="figures/closed_loop.png" alt="Hammer re-grasp example: initial grasp with 49 degree droop, re-grasp succeeds, no re-grasp loses the hammer" />
       <figcaption>
-        <strong>Figure 8: The re-render as evidence.</strong> Each action is simulated and
+        <strong>Figure 9: The re-render as evidence.</strong> Each action is simulated and
         re-rendered, so a tilted grasp becomes visible evidence for the next action. After a
         handle-end grasp with 49° droop, re-grasping near the head (11° droop) pulls the nail out;
         moving to the nail without re-grasping loses the hammer.
@@ -718,7 +770,7 @@
     <figure>
       <img src="figures/tool_rollouts.png" alt="Filmstrips of successful and failed tool-manipulation episodes with the Franka and the Sharpa hand" />
       <figcaption>
-        <strong>Figure 9: Rendered tool-manipulation rollouts</strong> from the closed
+        <strong>Figure 10: Rendered tool-manipulation rollouts</strong> from the closed
         simulate–render loop, start (left) to end (right): a successful and a failed episode with the
         Franka (top two rows) and with the Sharpa hand (bottom two rows).
       </figcaption>
@@ -730,20 +782,21 @@
     <h2>Conclusion</h2>
     <div class="card">
       <p>
-        We presented a graphics framework that generates interactive physical scenes with hidden
-        parameters, renders them under controlled appearance, and decides through one
-        information-access rule which renders and feedback reach the agent. Three settings of the
-        rule give three regimes, and the generated suite APRO contains 480 scenes across 11 tasks.
-        Evaluating six VLMs, we find that they use physical evidence when it is given, as simulator
-        parameters or as rendered trials, but struggle to act in the simulate–render loop so as to
-        acquire it, and low-level control remains a bottleneck for tool use. Because the evidence
-        channel is a controlled variable, such failures can be traced to perception, to reasoning,
-        or to action.
+        We presented a graphics framework that generates interactive physical scenes. By rendering
+        scenes with hidden parameters under controlled appearance, we build an evaluation framework
+        that decides, through one information-access rule, which renders and feedback reach the agent.
+        Three settings of the rule give three regimes, and the generated suite APRO contains 530
+        scenes across 12 tasks. Evaluating six VLMs, we find that they use physical evidence when it
+        is given, as simulator parameters or as rendered trials, but struggle to act in the
+        simulate–render loop so as to acquire it, and low-level control remains a bottleneck for tool
+        use. Because the evidence channel is a controlled variable, such failures can be traced to
+        perception, to reasoning, or to action.
       </p>
       <p>
         <strong>Limitations.</strong> All scenes are simulated and rendered, so results may not fully
         transfer to real images and robots. Most tasks have 50 scenes, and tool manipulation covers
-        ten tasks. Future work should add more closed-loop tasks and test how photorealism and camera
+        ten tasks. Tower stacking was evaluated only on open-weight models due to the API budget
+        limit. Future work should add more closed-loop tasks and test how photorealism and camera
         choice change what agents can read from the render.
       </p>
     </div>
@@ -774,7 +827,9 @@
 </main>
 
 <footer>
-  CS284A Final Project · Fall 2026 · UC Berkeley
+  CS284A Final Project · Fall 2026 · UC Berkeley<br />
+  <a href="https://drive.google.com/file/d/12W-3zEZGJ7KiWdD_juSwvxOVokJ8IZRZ/view?usp=sharing" target="_blank" rel="noopener">Final Report</a> ·
+  <a href="milestone.html">Milestone</a>
 </footer>
 
 </body>
